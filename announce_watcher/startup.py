@@ -22,10 +22,11 @@ def build_startup_script(config_path: str, startup_config: StartupConfig) -> str
     if startup_config.use_pythonw and python_executable.name.lower() == "python.exe":
         launcher = python_executable.with_name("pythonw.exe")
 
+    module = "" if getattr(sys, "frozen", False) else " -m announce_watcher.app"
     return (
         "@echo off\n"
         f'cd /d "{Path.cwd()}"\n'
-        f'"{launcher}" -m announce_watcher.app --config "{config_path}"\n'
+        f'"{launcher}"{module} --config "{config_path}"\n'
     )
 
 

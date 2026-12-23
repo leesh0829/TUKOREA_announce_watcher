@@ -1,18 +1,18 @@
-from __future__ import annotations
+from pathlib import Path
+from desktop_updates import mark_ready
+from update_ui import updater, manual_update
 
 
-def run_tray_app() -> None:
-    try:
-        import pystray  # type: ignore
-        from PIL import Image, ImageDraw  # type: ignore
-    except ImportError as exc:  # pragma: no cover - optional dependency path
-        raise RuntimeError(
-            "Tray mode requires optional dependencies 'pystray' and 'Pillow'. Install them first."
-        ) from exc
-
-    image = Image.new("RGB", (64, 64), color=(33, 150, 243))
-    draw = ImageDraw.Draw(image)
-    draw.ellipse((16, 16, 48, 48), fill=(255, 255, 255))
-
-    icon = pystray.Icon("announce_watcher", image, "TUKOREA Announce Watcher")
-    icon.run()
+def run_tray_app(restart_args=None):
+    import pystray
+    from PIL import Image
+    image = Image.open(Path(__file__).resolve().parent.parent / "assets/branding/app-icon-v1/icon.png")
+    def check(icon, item):
+        manual_update(shutdown=icon.stop, args=restart_args)
+    menu = pystray.Menu(pystray.MenuItem("업데이트 확인", check), pystray.MenuItem("종료", lambda icon, item: icon.stop()))
+    icon = pystray.Icon("announce_watcher", image, "TUKOREA Announce Watcher", menu)
+    def ready(icon):
+        icon.visible = True
+        mark_ready()
+        updater.check_async(lambda found: __import__('logging').getLogger(__name__).info("Stable update %s available; use tray update menu", found["version"]))
+    icon.run(setup=ready)
