@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/branding/app-icon-v1/icon-256.png" alt="TUKOREA Watcher icon" width="128" height="128" />
+</p>
+
 # TUKOREA announce watcher
 
 한국공학대학교 공지 게시판을 주기적으로 확인하고, 처음 본 공지만 알리도록 설계한 Python 기반 감시기입니다.
