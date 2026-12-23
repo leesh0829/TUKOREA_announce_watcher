@@ -1,0 +1,49 @@
+{
+  "project": "TUKOREA Watcher",
+  "version": 1,
+  "generator": "OpenAI built-in imagegen",
+  "prompt": "Use case: logo-brand. Asset type: final production square app icon, one icon only. Style: beautifully crafted modern app icon, crisp bold illustrated shapes, subtle sculptural depth, restrained soft lighting, high contrast, clean silhouette readable at 32 pixels, polished indie software identity. Composition: square 1:1 canvas, fully opaque colored background filling the entire canvas edge to edge, center the main emblem inside the middle 72 percent, generous consistent safe margin, no outer frame, no presentation mockup. No lettering, no words, no watermark, no tiny details, no collage, no multiple icons. Project context: TUKOREA Watcher. Subject: a simple ivory notice card topped with a small academic graduation cap and one golden notification bell in the lower right, representing a university announcement watcher; one coherent compact symbol. Palette: deep university blue background, ivory card, sky blue cap and golden yellow bell.",
+  "scope": "Branding artwork only; no application configuration or runtime changes.",
+  "files": [
+    {
+      "file": "apple-touch-icon.png",
+      "sha256": "313f1b92d590b94f4fae62f7209718c9f62be532b4b26de43fb1973fb99e2e70"
+    },
+    {
+      "file": "icon-16.png",
+      "sha256": "2a0d97a437a6c205d22d973f2f733f87ee0c0a6fffbe5b34de5edc75d697356f"
+    },
+    {
+      "file": "icon-192.png",
+      "sha256": "2956f75ee2c4170630bb7fbcbe91d12d637b3df589334e228798e497486bcfc5"
+    },
+    {
+      "file": "icon-256.png",
+      "sha256": "51616bfc73ca675fee363fe8cb64a99bb95c86d0959e459131d6d28645478789"
+    },
+    {
+      "file": "icon-32.png",
+      "sha256": "58bb280146f4b92c385815b203d12d22d8b21cfcee6b2ce9da13087b05d164ed"
+    },
+    {
+      "file": "icon-512.png",
+      "sha256": "44ae5a5cdb19206f6d322eda10517ff6c0dd98577a4414a42afd878f36eda395"
+    },
+    {
+      "file": "icon-64.png",
+      "sha256": "0318758f680ffe9033f8c1ce3defdb631b90887d93fcc21c6f72566f554911d3"
+    },
+    {
+      "file": "icon.ico",
+      "sha256": "f9e866e0573889c84ffa735ae351020487fa63da3b51463727814c3de2805320"
+    },
+    {
+      "file": "icon.png",
+      "sha256": "2374c76f0a96d2a4979240472eac6c9fa2ca2c86126cc8760d34c17fac17e791"
+    },
+    {
+      "file": "source.png",
+      "sha256": "8dcde5f6f9990490a2fa3ef2f480ffbe3136e22a1778df6232cf10e1f2903b41"
+    }
+  ]
+}
