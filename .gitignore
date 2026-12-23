@@ -7,3 +7,8 @@ watcher_config.json
 watcher_config.example.json
 watcher_config.example.backup.json
 logs/
+.venv-windows-build/
+build/
+dist/
+*.spec
+windows-build/version-resource.txt

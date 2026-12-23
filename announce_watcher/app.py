@@ -3,20 +3,38 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 from typing import Sequence
+import sys
+from pathlib import Path
+from desktop_updates import mark_ready
+from update_ui import updater, manual_update, check_cli
+from app_version import VERSION
 
-from announce_watcher.config import DEFAULT_CONFIG_PATH, build_site_adapters, ensure_example_config, load_app_config
-from announce_watcher.engine import WatcherEngine
-from announce_watcher.logging_utils import configure_logging
-from announce_watcher.models import Notice
-from announce_watcher.notifier import build_notifier
-from announce_watcher.startup import install_startup, uninstall_startup
-from announce_watcher.storage import SQLiteNoticeStore
-from announce_watcher.tray import run_tray_app
+
+
+def _load_services():
+    from announce_watcher.config import DEFAULT_CONFIG_PATH, build_site_adapters, ensure_example_config, load_app_config
+    from announce_watcher.engine import WatcherEngine
+    from announce_watcher.logging_utils import configure_logging
+    from announce_watcher.models import Notice
+    from announce_watcher.notifier import build_notifier
+    from announce_watcher.startup import install_startup, uninstall_startup
+    from announce_watcher.storage import SQLiteNoticeStore
+    from announce_watcher.tray import run_tray_app
+    for name, value in locals().copy().items():
+        globals().setdefault(name, value)
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    _load_services()
+    if name in globals():
+        return globals()[name]
+    raise AttributeError(name)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Monitor TUKOREA notice boards for new posts.")
-    parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="Path to watcher JSON config file.")
+    parser.add_argument("--config", default="watcher_config.json", help="Path to watcher JSON config file.")
     parser.add_argument("--db-path", default=None, help="Override SQLite DB path.")
     parser.add_argument("--once", action="store_true", help="Run one check cycle and exit.")
     parser.add_argument("--test-notification", action="store_true", help="Send a test notification and exit.")
@@ -29,11 +47,31 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Write a starter watcher_config.json if it does not exist, then exit.",
     )
+    parser.add_argument("--check-updates", action="store_true")
+    parser.add_argument("--update", action="store_true")
+    parser.add_argument("--version", action="store_true")
+    parser.add_argument("--smoke-test", action="store_true")
     return parser.parse_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(argv)
+    if args.version:
+        print(VERSION)
+        return
+    if args.smoke_test:
+        root = Path(__file__).resolve().parent.parent
+        assert (root / "assets/branding/app-icon-v1/icon.png").is_file()
+        assert (root / "apply-update.ps1").is_file()
+        return
+    if args.check_updates:
+        try: check_cli()
+        except Exception as exc: print(f"Update check unavailable: {exc}")
+        return
+    if args.update:
+        manual_update(args=list(sys.argv[1:] if argv is None else argv))
+        return
+    _load_services()
 
     if args.write_example_config:
         path = ensure_example_config()
@@ -54,8 +92,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         return
 
     if args.tray:
-        run_tray_app()
+        run_tray_app(list(sys.argv[1:] if argv is None else argv))
         return
+
+    updater.check_async(lambda found: logger.info("Stable update %s available: use --update or the tray menu", found["version"]))
 
     notifier = build_notifier(app_config.notifier, logger=logger)
 
@@ -115,6 +155,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                 replace_existing=True,
             )
 
+        scheduler.add_job(mark_ready, "date")
         scheduler.start()
     except KeyboardInterrupt:
         logger.info("Watcher stopped by user.")

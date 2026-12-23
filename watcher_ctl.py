@@ -86,8 +86,9 @@ def start_watcher(config_path: str, show_console: bool) -> int:
     if not resolved_config.exists():
         raise SystemExit(f"Config file not found: {resolved_config}")
 
-    launcher = resolve_python(show_console)
-    args = [str(launcher), "-m", "announce_watcher.app", "--config", str(resolved_config)]
+    standalone = PROJECT_ROOT / "TUKOREAWatcher.exe"
+    launcher = standalone if standalone.exists() else resolve_python(show_console)
+    args = [str(launcher)] + ([] if standalone.exists() else ["-m", "announce_watcher.app"]) + ["--config", str(resolved_config)]
 
     creationflags = 0
     if os.name == "nt":
